@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meadow Vet Care — Chatbot</title>
+<style>
+  :root {
+    --green-900: #14532d;
+    --green-700: #15803d;
+    --green-500: #22c55e;
+    --green-100: #dcfce7;
+    --green-50: #f0fdf4;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --white: #ffffff;
+    --shadow: 0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -2px rgba(0,0,0,.05);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 460px;
+    height: 100vh;
+    max-height: 800px;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  @media (max-width: 480px) {
+    .app { max-height: 100vh; max-width: 100%; }
+  }
+  header {
+    background: var(--green-700);
+    color: var(--white);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  header .logo {
+    width: 40px; height: 40px;
+    background: var(--white);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: var(--green-700);
+    flex-shrink: 0;
+  }
+  header .info { flex: 1; }
+  header h1 { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  header small { font-size: 12px; opacity: .85; }
+  header .settings-btn {
+    background: none; border: none; color: var(--white);
+    font-size: 20px; cursor: pointer; opacity: .8; padding: 4px;
+  }
+  header .settings-btn:hover { opacity: 1; }
+  .data-source {
+    background: var(--green-50);
+    padding: 6px 20px;
+    font-size: 11px;
+    color: var(--green-700);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--green-100);
+  }
+  .data-source .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green-500);
+    flex-shrink: 0;
+  }
+  .data-source .dot.loading { background: #f59e0b; animation: pulse 1s infinite; }
+  .data-source .dot.error { background: #ef4444; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .chat {
+    flex: 1; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .chat::-webkit-scrollbar { width: 4px; }
+  .chat::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 4px; }
+  .msg {
+    max-width: 88%; padding: 10px 14px; border-radius: var(--radius);
+    line-height: 1.5; font-size: 14px; word-wrap: break-word;
+    animation: fadeIn .25s ease;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg.user {
+    align-self: flex-end; background: var(--green-700); color: var(--white);
+    border-bottom-right-radius: 4px;
+  }
+  .msg.bot {
+    align-self: flex-start; background: var(--gray-100);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.bot p { margin-bottom: 6px; }
+  .msg.bot p:last-child { margin-bottom: 0; }
+  .msg.bot ul { margin: 6px 0 6px 18px; }
+  .msg.bot li { margin-bottom: 3px; }
+  .msg.bot strong { color: var(--green-700); }
+  .typing {
+    align-self: flex-start; display: flex; gap: 4px; padding: 14px 18px;
+    background: var(--gray-100); border-radius: var(--radius);
+    border-bottom-left-radius: 4px; align-items: center;
+  }
+  .typing span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gray-400); display: inline-block;
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+  .suggestions {
+    display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 16px 4px;
+    flex-shrink: 0;
+  }
+  .suggestions button {
+    background: var(--green-50); border: 1px solid var(--green-100);
+    color: var(--green-700); padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; cursor: pointer; white-space: nowrap;
+    transition: all .15s;
+  }
+  .suggestions button:hover { background: var(--green-100); border-color: var(--green-500); }
+  .input-bar {
+    display: flex; gap: 8px; padding: 12px 16px 16px;
+    border-top: 1px solid var(--gray-200); flex-shrink: 0;
+    background: var(--white);
+  }
+  .input-bar input {
+    flex: 1; padding: 10px 14px; border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm); font-size: 14px; outline: none;
+    transition: border-color .15s;
+  }
+  .input-bar input:focus { border-color: var(--green-500); }
+  .input-bar button {
+    padding: 10px 18px; background: var(--green-700); color: var(--white);
+    border: none; border-radius: var(--radius-sm); font-size: 14px;
+    font-weight: 600; cursor: pointer; transition: background .15s;
+  }
+  .input-bar button:disabled { opacity: .5; cursor: not-allowed; }
+  .input-bar button:hover:not(:disabled) { background: var(--green-900); }
+  .modal-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,.4);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: var(--radius);
+    padding: 24px; max-width: 380px; width: 100%; box-shadow: var(--shadow-lg);
+  }
+  .modal h2 { font-size: 16px; margin-bottom: 4px; color: var(--gray-900); }
+  .modal p { font-size: 13px; color: var(--gray-600); margin-bottom: 16px; }
+  .modal label { font-size: 12px; font-weight: 600; color: var(--gray-800); display: block; margin-bottom: 4px; }
+  .modal input {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 12px;
+    outline: none;
+  }
+  .modal input:focus { border-color: var(--green-500); }
+  .modal .actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .modal .actions button {
+    padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px;
+    font-weight: 600; cursor: pointer; border: none;
+  }
+  .modal .actions .primary { background: var(--green-700); color: var(--white); }
+  .modal .actions .primary:hover { background: var(--green-900); }
+  .modal .actions .secondary { background: var(--gray-100); color: var(--gray-800); }
+  .welcome {
+    text-align: center; padding: 40px 20px 20px;
+    color: var(--gray-400); font-size: 14px;
+  }
+  .welcome .icon { font-size: 48px; margin-bottom: 12px; }
+  .welcome p { margin-bottom: 4px; }
+  .error-msg {
+    background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+    padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px;
+    margin: 4px 16px 0; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header>
+    <div class="logo">🐾</div>
+    <div class="info">
+      <h1>Meadow Vet Care</h1>
+      <small>Dublin's trusted pet clinic</small>
+    </div>
+    <button class="settings-btn" onclick="openSettings()" title="Settings">⚙️</button>
+  </header>
+
+  <div class="data-source" id="dataSource">
+    <span class="dot loading" id="sourceDot"></span>
+    <span id="sourceText">Loading services from Google Sheet…</span>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <div class="icon">🐕</div>
+      <p><strong>Ask me about Meadow Vet Care services!</strong></p>
+      <p style="font-size:13px;color:var(--gray-400)">Try: "What dog services do you offer?"</p>
+    </div>
+  </div>
+
+  <div id="errorBar" class="error-msg" style="display:none"></div>
+
+  <div class="suggestions" id="suggestions">
+    <button onclick="ask('What dog services do you offer?')">🐕 Dog services</button>
+    <button onclick="ask('Do you offer microchipping?')">💉 Microchipping</button>
+    <button onclick="ask('Do you have telehealth services?')">📹 Telehealth</button>
+    <button onclick="ask('What are your vaccination prices?')">💊 Vaccine prices</button>
+    <button onclick="ask('Do you treat birds?')">🐦 Bird services</button>
+  </div>
+
+  <form class="input-bar" id="inputBar" onsubmit="handleSubmit(event)">
+    <input type="text" id="input" placeholder="Ask about our services…" autocomplete="off">
+    <button type="submit" id="sendBtn">Send</button>
+  </form>
+</div>
+
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal">
+    <h2>Settings</h2>
+    <p>Enter your DeepSeek API key to enable chat responses.</p>
+    <label for="apiKeyInput">DeepSeek API Key</label>
+    <input type="password" id="apiKeyInput" placeholder="sk-…">
+    <label>Google Sheet ID</label>
+    <input type="text" id="sheetIdInput" placeholder="1FJh4dIY3GnpisSu5i1yxdh4Wm9BtsuSaOyOWnyQvXDw">
+    <p style="font-size:11px;color:#9ca3af;margin-top:-8px;margin-bottom:12px">Sheet must be shared as "Anyone with link can view"</p>
+    <div class="actions">
+      <button class="secondary" onclick="closeSettings()">Cancel</button>
+      <button class="primary" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────
+
+const EMBEDDED_SERVICES = [
+  ["Consultations","General Health Check","All","Comprehensive physical examination",55,30,"Yes"],
+  ["Consultations","Puppy/Kitten Health Check","Dog, Cat","First visit check-up for young pets",45,30,"Yes"],
+  ["Consultations","Senior Pet Wellness Check","All","Focused geriatric assessment",65,40,"Yes"],
+  ["Consultations","Pre-anaesthetic Consultation","All","Pre-surgery assessment",40,20,"Yes"],
+  ["Consultations","Dietary & Nutrition Consultation","All","Personalised diet planning",50,30,"Yes"],
+  ["Consultations","Behaviour Consultation","All","Expert behaviour advice",70,45,"Yes"],
+  ["Consultations","Weight Management Clinic","All","Tailored weight loss programme",45,30,"Yes"],
+  ["Consultations","Second Opinion Consultation","All","Thorough review of existing records",75,45,"Yes"],
+  ["Consultations","Post-operative Check-up","All","Follow-up after surgery",35,20,"Yes"],
+  ["Consultations","End-of-Life Consultation","All","Compassionate palliative care advice",60,40,"Yes"],
+  ["Consultations","Puppy Socialisation Class","Dog","Supervised puppy play and training",40,45,"Yes"],
+  ["Vaccinations","DHPPi (Distemper, Hepatitis, Parvovirus, Parainfluenza)","Dog","Core canine vaccine",75,20,"Yes"],
+  ["Vaccinations","Leptospirosis Vaccine","Dog","Protection against leptospirosis",65,20,"Yes"],
+  ["Vaccinations","Rabies Vaccine","Dog, Cat","Mandatory rabies vaccination",55,20,"Yes"],
+  ["Vaccinations","Kennel Cough (Bordetella) Vaccine","Dog","Intranasal kennel cough protection",45,15,"Yes"],
+  ["Vaccinations","Feline Core Vaccine (FVRCP)","Cat","Panleukopenia, calicivirus, rhinotracheitis",70,20,"Yes"],
+  ["Vaccinations","Feline Leukaemia Vaccine","Cat","FeLV protection",65,20,"Yes"],
+  ["Vaccinations","Combined Dog Vaccine (DHPPi+L4)","Dog","Multi-component annual vaccine",85,20,"Yes"],
+  ["Vaccinations","RHDV1 Vaccine","Rabbit","Rabbit Haemorrhagic Disease 1",50,15,"Yes"],
+  ["Vaccinations","RHDV2 Vaccine","Rabbit","Rabbit Haemorrhagic Disease 2",50,15,"Yes"],
+  ["Vaccinations","Myxomatosis Vaccine","Rabbit","Protection against myxomatosis",45,15,"Yes"],
+  ["Vaccinations","Combined Rabbit Vaccine","Rabbit","RHDV1+RHDV2+Myxomatosis",65,20,"Yes"],
+  ["Vaccinations","Ferret Distemper Vaccine","Small Mammal","Distemper protection for ferrets",55,20,"Yes"],
+  ["Vaccinations","Puppy Vaccination Course (3 visits)","Dog","Complete puppy vaccination package",150,20,"Yes"],
+  ["Vaccinations","Kitten Vaccination Course (3 visits)","Cat","Complete kitten vaccination package",140,20,"Yes"],
+  ["Vaccinations","Vaccine Booster Reminder Service","All","Automated reminders for boosters",0,0,"Yes"],
+  ["Surgery","Neutering (Castration)","Dog","Canine castration",220,60,"Yes"],
+  ["Surgery","Spaying (Ovariohysterectomy)","Dog","Canine spay surgery",350,90,"Yes"],
+  ["Surgery","Neutering (Castration)","Cat","Feline castration",120,30,"Yes"],
+  ["Surgery","Spaying (Ovariohysterectomy)","Cat","Feline spay surgery",180,45,"Yes"],
+  ["Surgery","Neutering","Rabbit","Rabbit castration",130,40,"Yes"],
+  ["Surgery","Spaying","Rabbit","Rabbit spay",160,45,"Yes"],
+  ["Surgery","Soft Tissue Surgery","All","General soft tissue procedures",350,90,"Yes"],
+  ["Surgery","Orthopaedic Surgery","Dog, Cat","Bone and joint surgery",800,120,"Yes"],
+  ["Surgery","Dental Surgery","All","Tooth extractions and oral surgery",250,60,"Yes"],
+  ["Surgery","Lump/Mass Removal","All","Surgical excision of masses",300,60,"Yes"],
+  ["Surgery","Exploratory Laparotomy","Dog, Cat","Abdominal exploration",600,90,"Yes"],
+  ["Surgery","Caesarean Section","Dog, Cat","Emergency C-section",800,90,"Yes"],
+  ["Surgery","Wound Repair & Reconstruction","All","Complex wound management",250,60,"Yes"],
+  ["Surgery","Eye Surgery (Enucleation)","Dog, Cat","Eye removal surgery",450,60,"Yes"],
+  ["Dental","Dental Health Check","All","Oral examination",40,20,"Yes"],
+  ["Dental","Professional Dental Scale & Polish","Dog, Cat","Ultrasonic scaling and polishing",160,45,"Yes"],
+  ["Dental","Dental X-rays","Dog, Cat","Full mouth dental radiography",120,30,"Yes"],
+  ["Dental","Single Tooth Extraction","All","Surgical extraction (per tooth)",60,30,"Yes"],
+  ["Dental","Multiple Extractions","All","Multiple tooth removal",200,60,"Yes"],
+  ["Dental","Feline Resorptive Lesion Treatment","Cat","Treatment of FORLs",180,45,"Yes"],
+  ["Dental","Dental Nerve Block","All","Local anaesthesia for dental procedures",35,15,"Yes"],
+  ["Dental","Oral Tumour Biopsy","All","Biopsy of oral masses",200,30,"Yes"],
+  ["Dental","Rabbit Dental Burr","Rabbit","Molar burring for dental overgrowth",60,20,"Yes"],
+  ["Diagnostics","In-house Blood Biochemistry","All","Full biochemistry profile",85,15,"Yes"],
+  ["Diagnostics","Complete Blood Count (CBC)","All","Red/white cell analysis",55,15,"Yes"],
+  ["Diagnostics","Full Thyroid Panel","Dog, Cat","T4, TSH, free T4",95,20,"Yes"],
+  ["Diagnostics","Urinalysis","All","Complete urine testing",40,15,"Yes"],
+  ["Diagnostics","Faecal Examination","All","Parasite screening",35,15,"Yes"],
+  ["Diagnostics","Digital X-ray (Single View)","All","Single radiographic view",95,20,"Yes"],
+  ["Diagnostics","Abdominal Ultrasound","Dog, Cat","Ultrasound examination",180,40,"Yes"],
+  ["Diagnostics","Echocardiogram (Heart Ultrasound)","Dog, Cat","Cardiac ultrasound",220,45,"Yes"],
+  ["Diagnostics","ECG (Electrocardiogram)","All","Heart rhythm assessment",65,20,"Yes"],
+  ["Diagnostics","Blood Pressure Measurement","All","Systemic blood pressure",40,15,"Yes"],
+  ["Diagnostics","Allergy Testing","Dog, Cat","Environmental/food allergy panel",250,60,"Yes"],
+  ["Diagnostics","Cytology (Fine Needle Aspirate)","All","Cell sampling and analysis",70,20,"Yes"],
+  ["Grooming","Full Groom (Small Dog)","Dog","Full groom for small breeds",45,60,"Yes"],
+  ["Grooming","Full Groom (Medium/Large Dog)","Dog","Full groom for medium/large breeds",65,90,"Yes"],
+  ["Grooming","Nail Clip & File","All","Complete nail care",15,10,"Yes"],
+  ["Grooming","Ear Clean & Flush","All","Professional ear cleaning",25,15,"Yes"],
+  ["Grooming","Anal Gland Expression","Dog, Cat","Manual anal gland emptying",25,10,"Yes"],
+  ["Grooming","Sanitary Trim","All","Hygiene trim",20,20,"Yes"],
+  ["Grooming","Medicated Bath","All","Prescription shampoo treatment",45,45,"Yes"],
+  ["Grooming","Rabbit Nail Clip","Rabbit","Nail trimming for rabbits",15,10,"Yes"],
+  ["Microchipping","Microchip Implantation","Dog","Compulsory dog microchipping",30,10,"Yes"],
+  ["Microchipping","Microchip Implantation","Cat","Cat microchipping",30,10,"Yes"],
+  ["Microchipping","Microchip Implantation","Rabbit","Rabbit microchipping",30,10,"Yes"],
+  ["Microchipping","Microchip Implantation","Small Mammal","Microchipping for ferrets, guinea pigs",35,10,"Yes"],
+  ["Microchipping","Microchip Implantation","Bird","Bird microchipping",40,10,"Yes"],
+  ["Microchipping","Microchip Database Registration","All","Registration on Irish database",10,5,"Yes"],
+  ["Microchipping","Microchip Scanner Check","All","Verify existing chip works",10,5,"Yes"],
+  ["Parasite Control","Flea & Tick Treatment (Topical)","Dog, Cat","Spot-on treatment",25,10,"Yes"],
+  ["Parasite Control","Flea & Tick Treatment (Oral)","Dog, Cat","Chewable tablet",30,10,"Yes"],
+  ["Parasite Control","Worming Treatment (Tablet)","All","Deworming medication",20,10,"Yes"],
+  ["Parasite Control","Worming Treatment (Spot-on)","Cat","Spot-on dewormer",28,10,"Yes"],
+  ["Parasite Control","Lungworm Prevention","Dog","Monthly lungworm dose",20,10,"Yes"],
+  ["Parasite Control","Combined Parasite Prevention (All-in-1)","Dog","Flea+tick+worm in one dose",40,10,"Yes"],
+  ["Parasite Control","Ringworm Treatment","All","Antifungal therapy",45,20,"Yes"],
+  ["Parasite Control","Ear Mite Treatment","All","Topical ear mite medication",25,10,"Yes"],
+  ["Parasite Control","Mange Treatment","Dog","Sarcoptic mange therapy",55,20,"Yes"],
+  ["Parasite Control","Tick Removal Service","All","Professional tick removal",20,10,"Yes"],
+  ["Telehealth","Video Consultation","All","Remote veterinary consultation",40,20,"Yes"],
+  ["Telehealth","Prescription Refill Request","All","Online repeat prescription order",15,10,"Yes"],
+  ["Telehealth","Digital Photo/Video Triage","All","Send photos for quick advice",20,15,"Yes"],
+  ["Nutrition & Pharmacy","Prescription Diet Food","All","Veterinary therapeutic diet",25,10,"Yes"],
+  ["Nutrition & Pharmacy","Joint Supplement","Dog, Cat","Glucosamine/chondroitin supplements",35,10,"Yes"],
+  ["Nutrition & Pharmacy","Weight Management Food","All","Calorie-controlled diet",28,10,"Yes"],
+  ["Nutrition & Pharmacy","Veterinary Prescription","All","Prescription fulfilment",15,10,"Yes"],
+  ["Nutrition & Pharmacy","Critical Care Nutrition","All","Force-feeding formula",30,10,"Yes"],
+  ["Nutrition & Pharmacy","Probiotic Supplement","All","Gut health support",22,10,"Yes"],
+  ["Nutrition & Pharmacy","Puppy/Kitten Starter Pack","Dog, Cat","First month essentials pack",45,10,"Yes"],
+  ["Nutrition & Pharmacy","Senior Pet Care Package","All","Joint support + supplements",55,15,"Yes"],
+  ["Boarding & Hospitalisation","Day Hospitalisation","All","Supervised daytime care",75,480,"Yes"],
+  ["Boarding & Hospitalisation","Overnight Hospitalisation","All","24-hour monitored care",150,0,"Yes"],
+  ["Boarding & Hospitalisation","Isolation Hospitalisation","All","Contagious disease isolation",180,0,"Yes"],
+  ["Boarding & Hospitalisation","ICU Monitoring","All","Intensive care monitoring",250,0,"By Appointment"],
+  ["Boarding & Hospitalisation","Dog Boarding (per night)","Dog","Overnight pet boarding",45,0,"Yes"],
+  ["Emergency Services","Emergency Consultation (After Hours)","All","Out-of-hours urgent care",120,30,"Yes"],
+  ["Emergency Services","Emergency Triage","All","Immediate assessment",50,15,"Yes"],
+  ["Emergency Services","Poisoning/Toxicity Management","All","Decontamination and treatment",300,60,"Yes"],
+  ["Emergency Services","Emergency Stabilisation","All","Critical care stabilisation",250,60,"Yes"],
+  ["End-of-Life Care","Euthanasia (In-clinic)","All","Peaceful passing",120,30,"Yes"],
+  ["End-of-Life Care","Euthanasia (Home visit)","All","In-home euthanasia",200,45,"Yes"],
+  ["End-of-Life Care","Cremation (Individual)","All","Private cremation with ashes returned",200,0,"Yes"],
+  ["End-of-Life Care","Cremation (Communal)","All","Shared cremation",80,0,"Yes"],
+  ["End-of-Life Care","Memory Keepsake Paws Print","All","Clay paw print keepsake",30,15,"Yes"]
+];
+
+const SPREADSHEET_ID = '1FJh4dIY3GnpisSu5i1yxdh4Wm9BtsuSaOyOWnyQvXDw';
+
+// ─── STATE ───────────────────────────────────────────────────
+
+let servicesData = [];
+let dataSource = 'embedded';
+let apiKey = localStorage.getItem('deepseek_key') || '';
+let isFetchingLive = false;
+
+const chatEl = document.getElementById('chat');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+const sourceText = document.getElementById('sourceText');
+const sourceDot = document.getElementById('sourceDot');
+const errorBar = document.getElementById('errorBar');
+const welcomeEl = document.getElementById('welcome');
+
+// ─── SETTINGS ────────────────────────────────────────────────
+
+function openSettings() {
+  document.getElementById('apiKeyInput').value = apiKey;
+  document.getElementById('sheetIdInput').value = localStorage.getItem('sheet_id') || SPREADSHEET_ID;
+  document.getElementById('settingsOverlay').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settingsOverlay').classList.remove('open');
+}
+function saveSettings() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  const sheetId = document.getElementById('sheetIdInput').value.trim();
+  localStorage.setItem('deepseek_key', apiKey);
+  localStorage.setItem('sheet_id', sheetId || SPREADSHEET_ID);
+  closeSettings();
+  if (apiKey) {
+    addMsg('bot', '✅ API key saved! You can now ask me anything about Meadow Vet Care.');
+  }
+}
+
+// ─── DATA FETCHING ──────────────────────────────────────────
+
+function setSource(state, text) {
+  sourceDot.className = 'dot ' + state;
+  sourceText.textContent = text;
+}
+
+async function fetchFromSheet() {
+  const sid = localStorage.getItem('sheet_id') || SPREADSHEET_ID;
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${sid}/export?format=csv&gid=0`;
+
+  const resp = await fetch(csvUrl);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const csv = await resp.text();
+
+  const lines = csv.split('\n').filter(l => l.trim());
+  if (lines.length < 2) throw new Error('Empty sheet');
+
+  const rows = lines.map(l => {
+    const vals = [];
+    let cur = '', inQ = false;
+    for (const ch of l) {
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (ch === ',' && !inQ) { vals.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    vals.push(cur.trim());
+    return vals;
+  });
+
+  return rows.slice(1).filter(r => r.length >= 3 && r[0] && r[1]);
+}
+
+async function loadServices() {
+  try {
+    setSource('loading', 'Fetching live data from Google Sheet…');
+    const rows = await fetchFromSheet();
+    servicesData = rows.map(r => ({
+      category: r[0] || '',
+      name: r[1] || '',
+      species: r[2] || '',
+      description: r[3] || '',
+      price: r[4] || '',
+      duration: r[5] || '',
+      available: r[6] || ''
+    }));
+    dataSource = 'sheet';
+    setSource('', `Live data — ${servicesData.length} services from Google Sheet`);
+  } catch (e) {
+    console.warn('Sheet fetch failed:', e);
+    servicesData = EMBEDDED_SERVICES.map(r => ({
+      category: r[0], name: r[1], species: r[2],
+      description: r[3], price: r[4], duration: r[5], available: r[6]
+    }));
+    dataSource = 'embedded';
+    setSource('', `${servicesData.length} services (embedded — sheet unavailable)`);
+  }
+}
+
+// ─── CHAT ────────────────────────────────────────────────────
+
+function addMsg(role, html) {
+  if (welcomeEl.style.display !== 'none') welcomeEl.style.display = 'none';
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.innerHTML = html;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function showError(msg) {
+  errorBar.textContent = msg;
+  errorBar.style.display = 'block';
+  setTimeout(() => errorBar.style.display = 'none', 6000);
+}
+
+function buildPrompt(question) {
+  const cats = [...new Set(servicesData.map(s => s.category))];
+  let table = `Meadow Vet Care — Services (${servicesData.length} total)\n\n`;
+  table += `Category | Service | Species | Description | Price | Duration | Available\n`;
+  table += `--- | --- | --- | --- | --- | --- | ---\n`;
+  for (const s of servicesData) {
+    table += `${s.category} | ${s.name} | ${s.species} | ${s.description} | €${s.price} | ${s.duration}min | ${s.available}\n`;
+  }
+
+  return [
+    {
+      role: 'system',
+      content: `You are Meadow Vet Care's friendly chatbot assistant, helping pet owners in Dublin, Ireland.
+
+ABOUT MEADOW VET CARE:
+Meadow Vet Care is a modern Irish veterinary clinic in Dublin. We treat dogs, cats, rabbits, small mammals, and birds with 90+ services across consultations, vaccinations, surgery, dental, diagnostics, grooming, microchipping, parasite control, telehealth, nutrition, boarding, emergency, and end-of-life care.
+
+RULES:
+- Answer ONLY based on the services data provided below. Do NOT make up services.
+- Be warm, professional, and concise. Use natural language.
+- If a pet type is mentioned (dog, cat, rabbit, etc.), filter services relevant to that species.
+- If a service is listed as "By Appointment", mention that availability.
+- For pricing questions, give the specific price. For general questions, give an overview.
+- If you cannot answer from the data, say "I don't have that information — let me transfer you to our team."
+- Format lists cleanly. Use bullet points for multiple items.
+- Mention prices in euros (€).
+
+SERVICES DATA:
+${table}`
+    },
+    { role: 'user', content: question }
+  ];
+}
+
+async function chat(question) {
+  if (!apiKey) {
+    addMsg('bot', 'Please set your DeepSeek API key first. Click the ⚙️ settings icon above.');
+    return;
+  }
+
+  addMsg('user', question);
+  showTyping();
+
+  try {
+    const messages = buildPrompt(question);
+
+    const resp = await fetch('https://api.deepseek.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: messages,
+        temperature: 0.3,
+        max_tokens: 1000
+      })
+    });
+
+    if (!resp.ok) {
+      const errBody = await resp.text();
+      throw new Error(`DeepSeek API error ${resp.status}: ${errBody}`);
+    }
+
+    const data = await resp.json();
+    const reply = data.choices?.[0]?.message?.content?.trim() || 'Sorry, I could not generate a response.';
+
+    hideTyping();
+    addMsg('bot', reply.replace(/\n/g, '<br>'));
+  } catch (e) {
+    hideTyping();
+    const msg = e.message.includes('401') ? 'Invalid API key. Please check your DeepSeek API key in settings.'
+      : e.message.includes('429') ? 'Rate limited. Please wait a moment and try again.'
+      : `Error: ${e.message}`;
+    addMsg('bot', '❌ ' + msg);
+  }
+}
+
+function ask(text) {
+  inputEl.value = text;
+  handleSubmit(new Event('submit'));
+}
+
+function handleSubmit(e) {
+  e.preventDefault();
+  const text = inputEl.value.trim();
+  if (!text) return;
+  inputEl.value = '';
+  chat(text);
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+
+async function init() {
+  await loadServices();
+
+  if (!apiKey) {
+    setTimeout(() => {
+      openSettings();
+    }, 500);
+  }
+
+  // Auto-send a welcome message from the bot
+  const count = servicesData.length;
+  addMsg('bot', `🐾 Hi! Welcome to <strong>Meadow Vet Care</strong> — Dublin's trusted veterinary clinic.
+
+I can answer questions about our <strong>${count} services</strong> across ${new Set(servicesData.map(s => s.category)).size} categories. Try the quick buttons above or type your own question!`);
+}
+
+init();
+</script>
+</body>
+</html>
