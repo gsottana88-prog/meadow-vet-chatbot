@@ -382,7 +382,8 @@ const SPREADSHEET_ID = '1FJh4dIY3GnpisSu5i1yxdh4Wm9BtsuSaOyOWnyQvXDw';
 
 let servicesData = [];
 let dataSource = 'embedded';
-let apiKey = localStorage.getItem('deepseek_key') || '';
+const EMBEDDED_KEY = 'sk-5fd1288811904f7387b980b42d6e86a6';
+let apiKey = localStorage.getItem('deepseek_key') || EMBEDDED_KEY;
 let isFetchingLive = false;
 
 const chatEl = document.getElementById('chat');
@@ -404,14 +405,18 @@ function closeSettings() {
   document.getElementById('settingsOverlay').classList.remove('open');
 }
 function saveSettings() {
-  apiKey = document.getElementById('apiKeyInput').value.trim();
+  const newKey = document.getElementById('apiKeyInput').value.trim();
   const sheetId = document.getElementById('sheetIdInput').value.trim();
-  localStorage.setItem('deepseek_key', apiKey);
+  if (newKey && newKey !== EMBEDDED_KEY) {
+    localStorage.setItem('deepseek_key', newKey);
+    apiKey = newKey;
+  } else if (!newKey) {
+    localStorage.removeItem('deepseek_key');
+    apiKey = EMBEDDED_KEY;
+  }
   localStorage.setItem('sheet_id', sheetId || SPREADSHEET_ID);
   closeSettings();
-  if (apiKey) {
-    addMsg('bot', '✅ API key saved! You can now ask me anything about Meadow Vet Care.');
-  }
+  addMsg('bot', '✅ Settings saved!');
 }
 
 // ─── DATA FETCHING ──────────────────────────────────────────
@@ -600,12 +605,6 @@ function handleSubmit(e) {
 
 async function init() {
   await loadServices();
-
-  if (!apiKey) {
-    setTimeout(() => {
-      openSettings();
-    }, 500);
-  }
 
   // Auto-send a welcome message from the bot
   const count = servicesData.length;
