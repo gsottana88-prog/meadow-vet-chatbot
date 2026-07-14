@@ -231,10 +231,10 @@
 
   <div class="suggestions" id="suggestions">
     <button onclick="ask('What dog services do you offer?')">🐕 Dog services</button>
-    <button onclick="ask('Do you offer microchipping?')">💉 Microchipping</button>
-    <button onclick="ask('Do you have telehealth services?')">📹 Telehealth</button>
+    <button onclick="ask('Do you have any special offers?')">🎉 Special offers</button>
     <button onclick="ask('What are your vaccination prices?')">💊 Vaccine prices</button>
-    <button onclick="ask('Do you treat birds?')">🐦 Bird services</button>
+    <button onclick="ask('Do you treat birds or small mammals?')">🐦 Birds & small pets</button>
+    <button onclick="ask('What emergency services do you offer?')">🚑 Emergency care</button>
   </div>
 
   <form class="input-bar" id="inputBar" onsubmit="handleSubmit(event)">
@@ -246,7 +246,7 @@
 <div class="modal-overlay" id="settingsOverlay">
   <div class="modal">
     <h2>Settings</h2>
-    <p>Enter your DeepSeek API key to enable chat responses.</p>
+    <p>Your DeepSeek API key is pre-loaded. Set a custom key to override.</p>
     <label for="apiKeyInput">DeepSeek API Key</label>
     <input type="password" id="apiKeyInput" placeholder="sk-…">
     <label>Google Sheet ID</label>
@@ -263,7 +263,101 @@
 // ─── DATA ───────────────────────────────────────────────────
 
 const EMBEDDED_SERVICES = [
-  ["Consultations","General Health Check","All","Comprehensive physical examination",55,30,"Yes"],
+  ["MVC-001", "Consultation", "Dog", 550, 25, "Yes", "Mon-Sat", 0, "15% off this month", "General consultation", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-002", "Consultation", "Cat", 770, 25, "Yes", "Mon-Sat", 7, "", "General consultation", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-003", "Consultation", "Rabbit", 55, 25, "Yes", "Mon-Sat", 5, "20% off in July", "General consultation", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-004", "Consultation", "Dog", 2300, 20, "Yes", "Mon-Fri", 5, "", "Telehealth video consult", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-005", "Consultation", "Cat", 30, 20, "Yes", "Mon-Fri", 7, "", "Telehealth video consult", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-006", "Consultation", "Rabbit", 30, 20, "Yes", "Mon-Fri", 5, "", "Telehealth video consult", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-007", "Consultation", "Bird", 30, 20, "Yes", "Mon-Fri", 5, "Senior pet discount available", "Telehealth video consult", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-008", "Consultation", "Dog", 75, 40, "Yes", "Mon-Fri", 7, "", "Second-opinion consult", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-009", "Consultation", "Cat", 75, 40, "Yes", "Mon-Fri", 0, "", "Second-opinion consult", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-010", "Preventive", "Dog", 40, 25, "Yes", "Mon-Sat", 4, "", "New pet registration check", "Routine care to keep dog healthy and catch problems early."],
+  ["MVC-011", "Preventive", "Cat", 40, 25, "Yes", "Mon-Sat", 7, "", "New pet registration check", "Routine care to keep cat healthy and catch problems early."],
+  ["MVC-012", "Preventive", "Rabbit", 40, 25, "Yes", "Mon-Sat", 2, "Book online & save 10%", "New pet registration check", "Routine care to keep rabbit healthy and catch problems early."],
+  ["MVC-013", "Preventive", "Small mammal", 40, 25, "Yes", "Mon-Sat", 3, "", "New pet registration check", "Routine care to keep small pet healthy and catch problems early."],
+  ["MVC-014", "Preventive", "Dog", 60, 30, "Yes", "Mon-Sat", 6, "Free nail trim included", "Annual wellness check", "Routine care to keep dog healthy and catch problems early."],
+  ["MVC-015", "Preventive", "Cat", 60, 30, "Yes", "Mon-Sat", 2, "Free nail trim included", "Annual wellness check", "Routine care to keep cat healthy and catch problems early."],
+  ["MVC-016", "Preventive", "Rabbit", 60, 30, "Yes", "Mon-Sat", 4, "", "Annual wellness check", "Routine care to keep rabbit healthy and catch problems early."],
+  ["MVC-017", "Preventive", "Dog", 110, 45, "Yes", "Mon-Fri", 8, "Free nail trim included", "Senior wellness screen", "Routine care to keep dog healthy and catch problems early."],
+  ["MVC-018", "Preventive", "Cat", 110, 45, "Yes", "Mon-Fri", 4, "", "Senior wellness screen", "Routine care to keep cat healthy and catch problems early."],
+  ["MVC-019", "Nutrition", "Dog", 35, 25, "Yes", "Tue-Thu", 2, "", "Weight & nutrition clinic", "Personalised diet and weight guidance for your dog."],
+  ["MVC-020", "Nutrition", "Cat", 35, 25, "Yes", "Tue-Thu", 3, "", "Weight & nutrition clinic", "Personalised diet and weight guidance for your cat."],
+  ["MVC-021", "Nutrition", "Dog", 45, 30, "Yes", "Mon-Fri", 6, "", "Prescription diet plan", "Personalised diet and weight guidance for your dog."],
+  ["MVC-022", "Nutrition", "Cat", 45, 30, "Yes", "Mon-Fri", 4, "", "Prescription diet plan", "Personalised diet and weight guidance for your cat."],
+  ["MVC-023", "Preventive", "Dog", 28, 15, "No", "Mon-Sat", 0, "", "Flea, tick & worm plan", "Routine care to keep dog healthy and catch problems early."],
+  ["MVC-024", "Preventive", "Cat", 28, 15, "No", "Mon-Sat", 6, "Senior pet discount available", "Flea, tick & worm plan", "Routine care to keep cat healthy and catch problems early."],
+  ["MVC-025", "Preventive", "Rabbit", 28, 15, "No", "Mon-Sat", 4, "", "Flea, tick & worm plan", "Routine care to keep rabbit healthy and catch problems early."],
+  ["MVC-026", "Vaccination", "Dog", 55, 20, "Yes", "Mon-Sat", 4, "", "Core annual vaccination", "Quick, low-stress vaccination to protect your dog."],
+  ["MVC-027", "Vaccination", "Cat", 55, 20, "Yes", "Mon-Sat", 3, "15% off this month", "Core annual vaccination", "Quick, low-stress vaccination to protect your cat."],
+  ["MVC-028", "Vaccination", "Dog", 85, 20, "Yes", "Mon-Sat", 5, "", "Puppy/kitten primary course", "Quick, low-stress vaccination to protect your dog."],
+  ["MVC-029", "Vaccination", "Cat", 85, 20, "Yes", "Mon-Sat", 0, "", "Puppy/kitten primary course", "Quick, low-stress vaccination to protect your cat."],
+  ["MVC-030", "Vaccination", "Rabbit", 48, 20, "Yes", "Mon-Sat", 7, "Free nail trim included", "Rabbit RVHD & myxomatosis vaccine", "Quick, low-stress vaccination to protect your rabbit."],
+  ["MVC-031", "Vaccination", "Dog", 38, 15, "Yes", "Mon-Sat", 3, "", "Kennel cough vaccine", "Quick, low-stress vaccination to protect your dog."],
+  ["MVC-032", "Vaccination", "Dog", 62, 15, "Yes", "Mon-Fri", 6, "", "Rabies vaccine (travel)", "Quick, low-stress vaccination to protect your dog."],
+  ["MVC-033", "Vaccination", "Cat", 62, 15, "Yes", "Mon-Fri", 0, "", "Rabies vaccine (travel)", "Quick, low-stress vaccination to protect your cat."],
+  ["MVC-034", "Microchip & ID", "Dog", 30, 15, "No", "Mon-Sat", 5, "", "Microchipping", "Get your dog chipped and travel-ready."],
+  ["MVC-035", "Microchip & ID", "Cat", 30, 15, "No", "Mon-Sat", 4, "Book online & save 10%", "Microchipping", "Get your cat chipped and travel-ready."],
+  ["MVC-036", "Microchip & ID", "Rabbit", 30, 15, "No", "Mon-Sat", 3, "", "Microchipping", "Get your rabbit chipped and travel-ready."],
+  ["MVC-037", "Microchip & ID", "Dog", 95, 40, "Yes", "Mon-Fri", 3, "", "Pet passport & travel cert", "Get your dog chipped and travel-ready."],
+  ["MVC-038", "Microchip & ID", "Cat", 95, 40, "Yes", "Mon-Fri", 1, "", "Pet passport & travel cert", "Get your cat chipped and travel-ready."],
+  ["MVC-039", "Dental", "Dog", 45, 20, "Yes", "Mon-Fri", 3, "", "Dental check", "Care for your dog's teeth and gums."],
+  ["MVC-040", "Dental", "Cat", 45, 20, "Yes", "Mon-Fri", 2, "", "Dental check", "Care for your cat's teeth and gums."],
+  ["MVC-041", "Dental", "Dog", 205, 65, "Yes", "Mon-Fri", 2, "Senior pet discount available", "Scale & polish (dental) (small dog)", "Care for your dog's teeth and gums."],
+  ["MVC-042", "Dental", "Dog", 240, 75, "Yes", "Mon-Fri", 5, "", "Scale & polish (dental) (medium dog)", "Care for your dog's teeth and gums."],
+  ["MVC-043", "Dental", "Dog", 325, 90, "Yes", "Mon-Fri", 4, "Free nail trim included", "Scale & polish (dental) (large dog)", "Care for your dog's teeth and gums."],
+  ["MVC-044", "Dental", "Cat", 240, 75, "Yes", "Mon-Fri", 7, "", "Scale & polish (dental)", "Care for your cat's teeth and gums."],
+  ["MVC-045", "Dental", "Dog", 270, 80, "Yes", "Mon-Fri", 6, "Book online & save 10%", "Dental extraction (small dog)", "Care for your dog's teeth and gums."],
+  ["MVC-046", "Dental", "Dog", 320, 90, "Yes", "Mon-Fri", 7, "", "Dental extraction (medium dog)", "Care for your dog's teeth and gums."],
+  ["MVC-047", "Dental", "Dog", 430, 105, "Yes", "Mon-Fri", 0, "Senior pet discount available", "Dental extraction (large dog)", "Care for your dog's teeth and gums."],
+  ["MVC-048", "Dental", "Cat", 320, 90, "Yes", "Mon-Fri", 4, "Free nail trim included", "Dental extraction", "Care for your cat's teeth and gums."],
+  ["MVC-049", "Surgery", "Dog", 155, 80, "Yes", "Mon-Fri", 2, "", "Neutering (spay/castrate) (small dog)", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-050", "Surgery", "Dog", 180, 90, "Yes", "Mon-Fri", 5, "", "Neutering (spay/castrate) (medium dog)", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-051", "Surgery", "Dog", 245, 105, "Yes", "Mon-Fri", 7, "", "Neutering (spay/castrate) (large dog)", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-052", "Surgery", "Cat", 180, 90, "Yes", "Mon-Fri", 8, "20% off in July", "Neutering (spay/castrate)", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-053", "Surgery", "Rabbit", 180, 90, "Yes", "Mon-Fri", 3, "15% off this month", "Neutering (spay/castrate)", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-054", "Surgery", "Dog", 245, 70, "Yes", "Mon-Fri", 0, "", "Lump removal (small dog)", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-055", "Surgery", "Dog", 290, 80, "Yes", "Mon-Fri", 3, "", "Lump removal (medium dog)", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-056", "Surgery", "Dog", 390, 95, "Yes", "Mon-Fri", 2, "", "Lump removal (large dog)", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-057", "Surgery", "Cat", 290, 80, "Yes", "Mon-Fri", 1, "15% off this month", "Lump removal", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-058", "Surgery", "Dog", 210, 70, "Yes", "Mon-Fri", 3, "", "Wound repair", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-059", "Surgery", "Cat", 210, 70, "Yes", "Mon-Fri", 3, "15% off this month", "Wound repair", "A planned surgical procedure carried out under full clinical care."],
+  ["MVC-060", "Diagnostics", "Dog", 95, 30, "Yes", "Mon-Sat", 6, "", "Blood panel", "On-site testing to find out exactly what's going on with your dog."],
+  ["MVC-061", "Diagnostics", "Cat", 95, 30, "Yes", "Mon-Sat", 2, "", "Blood panel", "On-site testing to find out exactly what's going on with your cat."],
+  ["MVC-062", "Diagnostics", "Rabbit", 95, 30, "Yes", "Mon-Sat", 0, "", "Blood panel", "On-site testing to find out exactly what's going on with your rabbit."],
+  ["MVC-063", "Diagnostics", "Dog", 140, 40, "Yes", "Mon-Fri", 3, "", "X-ray imaging", "On-site testing to find out exactly what's going on with your dog."],
+  ["MVC-064", "Diagnostics", "Cat", 140, 40, "Yes", "Mon-Fri", 3, "15% off this month", "X-ray imaging", "On-site testing to find out exactly what's going on with your cat."],
+  ["MVC-065", "Diagnostics", "Dog", 185, 45, "Yes", "Mon-Fri", 0, "", "Ultrasound scan", "On-site testing to find out exactly what's going on with your dog."],
+  ["MVC-066", "Diagnostics", "Cat", 185, 45, "Yes", "Mon-Fri", 0, "Book online & save 10%", "Ultrasound scan", "On-site testing to find out exactly what's going on with your cat."],
+  ["MVC-067", "Diagnostics", "Dog", 45, 20, "Yes", "Mon-Sat", 0, "", "Urine test", "On-site testing to find out exactly what's going on with your dog."],
+  ["MVC-068", "Diagnostics", "Cat", 45, 20, "Yes", "Mon-Sat", 6, "", "Urine test", "On-site testing to find out exactly what's going on with your cat."],
+  ["MVC-069", "Grooming", "Dog", 35, 35, "Yes", "Tue-Sat", 0, "", "Bath & brush (small dog)", "A calm, gentle grooming session for your dog."],
+  ["MVC-070", "Grooming", "Dog", 40, 45, "Yes", "Tue-Sat", 4, "", "Bath & brush (medium dog)", "A calm, gentle grooming session for your dog."],
+  ["MVC-071", "Grooming", "Dog", 55, 60, "Yes", "Tue-Sat", 1, "", "Bath & brush (large dog)", "A calm, gentle grooming session for your dog."],
+  ["MVC-072", "Grooming", "Dog", 60, 80, "Yes", "Tue-Sat", 3, "", "Full groom (small dog)", "A calm, gentle grooming session for your dog."],
+  ["MVC-073", "Grooming", "Dog", 70, 90, "Yes", "Tue-Sat", 7, "", "Full groom (medium dog)", "A calm, gentle grooming session for your dog."],
+  ["MVC-074", "Grooming", "Dog", 95, 105, "Yes", "Tue-Sat", 3, "", "Full groom (large dog)", "A calm, gentle grooming session for your dog."],
+  ["MVC-075", "Grooming", "Dog", 55, 60, "Yes", "Tue-Sat", 0, "Free nail trim included", "De-shedding treatment", "A calm, gentle grooming session for your dog."],
+  ["MVC-076", "Grooming", "Cat", 55, 60, "Yes", "Tue-Sat", 2, "", "De-shedding treatment", "A calm, gentle grooming session for your cat."],
+  ["MVC-077", "Grooming", "Dog", 18, 15, "No", "Mon-Sat", 5, "20% off in July", "Nail clipping", "A calm, gentle grooming session for your dog."],
+  ["MVC-078", "Grooming", "Cat", 18, 15, "No", "Mon-Sat", 0, "15% off this month", "Nail clipping", "A calm, gentle grooming session for your cat."],
+  ["MVC-079", "Grooming", "Rabbit", 18, 15, "No", "Mon-Sat", 2, "", "Nail clipping", "A calm, gentle grooming session for your rabbit."],
+  ["MVC-080", "Behaviour", "Dog", 95, 60, "Yes", "Wed-Fri", 2, "Free nail trim included", "Behaviour consult", "Support with training and behaviour for your dog."],
+  ["MVC-081", "Behaviour", "Cat", 95, 60, "Yes", "Wed-Fri", 0, "", "Behaviour consult", "Support with training and behaviour for your cat."],
+  ["MVC-082", "Behaviour", "Dog", 85, 60, "Yes", "Sat", 3, "15% off this month", "Puppy socialisation class", "Support with training and behaviour for your dog."],
+  ["MVC-083", "Consultation", "Small mammal", 42, 25, "Yes", "Mon-Fri", 2, "Free nail trim included", "Small-mammal health check", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-084", "Consultation", "Bird", 50, 30, "Yes", "Tue-Thu", 5, "", "Avian health check", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-085", "Emergency", "Dog", 150, 40, "No", "24/7", 2, "", "Out-of-hours emergency consult", "Urgent care when your dog needs help fast, day or night."],
+  ["MVC-086", "Emergency", "Cat", 150, 40, "No", "24/7", 3, "", "Out-of-hours emergency consult", "Urgent care when your cat needs help fast, day or night."],
+  ["MVC-087", "Emergency", "Rabbit", 150, 40, "No", "24/7", 2, "", "Out-of-hours emergency consult", "Urgent care when your rabbit needs help fast, day or night."],
+  ["MVC-088", "Emergency", "Dog", 260, 60, "No", "24/7", 2, "20% off in July", "Emergency stabilisation", "Urgent care when your dog needs help fast, day or night."],
+  ["MVC-089", "Emergency", "Cat", 260, 60, "No", "24/7", 8, "Senior pet discount available", "Emergency stabilisation", "Urgent care when your cat needs help fast, day or night."],
+  ["MVC-090", "End-of-life", "Dog", 70, 45, "Yes", "Mon-Fri", 3, "", "Quality-of-life consult", "Compassionate guidance and support for you and your dog."],
+  ["MVC-091", "End-of-life", "Cat", 70, 45, "Yes", "Mon-Fri", 3, "", "Quality-of-life consult", "Compassionate guidance and support for you and your cat."],
+  ["MVC-092", "Consultation", "Dog", 120, 45, "Yes", "Mon-Fri", 1, "", "Home visit (routine)", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-093", "Consultation", "Cat", 120, 45, "Yes", "Mon-Fri", 0, "20% off in July", "Home visit (routine)", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+  ["MVC-094", "Consultation", "Rabbit", 120, 45, "Yes", "Mon-Fri", 1, "", "Home visit (routine)", "A friendly one-to-one appointment with a Meadow vet to check your pet over and answer your questions."],
+],
   ["Consultations","Puppy/Kitten Health Check","Dog, Cat","First visit check-up for young pets",45,30,"Yes"],
   ["Consultations","Senior Pet Wellness Check","All","Focused geriatric assessment",65,40,"Yes"],
   ["Consultations","Pre-anaesthetic Consultation","All","Pre-surgery assessment",40,20,"Yes"],
@@ -457,21 +551,27 @@ async function loadServices() {
     setSource('loading', 'Fetching live data from Google Sheet…');
     const rows = await fetchFromSheet();
     servicesData = rows.map(r => ({
-      category: r[0] || '',
-      name: r[1] || '',
+      service_id: r[0] || '',
+      category: r[1] || '',
       species: r[2] || '',
-      description: r[3] || '',
-      price: r[4] || '',
-      duration: r[5] || '',
-      available: r[6] || ''
+      price: r[3] || '',
+      duration: r[4] || '',
+      requires_appt: r[5] || '',
+      availability: r[6] || '',
+      slots: r[7] || '',
+      offer: r[8] || '',
+      name: r[9] || '',
+      description: r[10] || ''
     }));
     dataSource = 'sheet';
     setSource('', `Live data — ${servicesData.length} services from Google Sheet`);
   } catch (e) {
     console.warn('Sheet fetch failed:', e);
     servicesData = EMBEDDED_SERVICES.map(r => ({
-      category: r[0], name: r[1], species: r[2],
-      description: r[3], price: r[4], duration: r[5], available: r[6]
+      service_id: r[0], category: r[1], species: r[2],
+      price: r[3], duration: r[4], requires_appt: r[5],
+      availability: r[6], slots: r[7], offer: r[8],
+      name: r[9], description: r[10]
     }));
     dataSource = 'embedded';
     setSource('', `${servicesData.length} services (embedded — sheet unavailable)`);
@@ -510,12 +610,11 @@ function showError(msg) {
 }
 
 function buildPrompt(question) {
-  const cats = [...new Set(servicesData.map(s => s.category))];
   let table = `Meadow Vet Care — Services (${servicesData.length} total)\n\n`;
-  table += `Category | Service | Species | Description | Price | Duration | Available\n`;
-  table += `--- | --- | --- | --- | --- | --- | ---\n`;
+  table += `ID | Category | Service | Species | Price | Duration | Appt Needed | Availability | Slots | Offer | Description\n`;
+  table += `--- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---\n`;
   for (const s of servicesData) {
-    table += `${s.category} | ${s.name} | ${s.species} | ${s.description} | €${s.price} | ${s.duration}min | ${s.available}\n`;
+    table += `${s.service_id} | ${s.category} | ${s.name} | ${s.species} | €${s.price} | ${s.duration}min | ${s.requires_appt} | ${s.availability} | ${s.slots} | ${s.offer || '—'} | ${s.description}\n`;
   }
 
   return [
@@ -524,13 +623,15 @@ function buildPrompt(question) {
       content: `You are Meadow Vet Care's friendly chatbot assistant, helping pet owners in Dublin, Ireland.
 
 ABOUT MEADOW VET CARE:
-Meadow Vet Care is a modern Irish veterinary clinic in Dublin. We treat dogs, cats, rabbits, small mammals, and birds with 90+ services across consultations, vaccinations, surgery, dental, diagnostics, grooming, microchipping, parasite control, telehealth, nutrition, boarding, emergency, and end-of-life care.
+Meadow Vet Care is a modern Irish veterinary clinic in Dublin. We treat dogs, cats, rabbits, small mammals, and birds with 94 services across consultations, preventive care, vaccinations, microchipping, nutrition, dental, surgery, diagnostics, grooming, behaviour, emergency, and end-of-life care.
 
 RULES:
-- Answer ONLY based on the services data provided below. Do NOT make up services.
-- Be warm, professional, and concise. Use natural language.
+- Answer ONLY based on the services data below. Do NOT make up services.
+- Be warm, professional, and concise. Use natural language with a friendly Irish tone.
 - If a pet type is mentioned (dog, cat, rabbit, etc.), filter services relevant to that species.
-- If a service is listed as "By Appointment", mention that availability.
+- Mention special offers when listing services (e.g. "15% off this month").
+- Note slot availability: 0 slots means currently fully booked.
+- Note "requires appointment" vs "no appointment needed" services.
 - For pricing questions, give the specific price. For general questions, give an overview.
 - If you cannot answer from the data, say "I don't have that information — let me transfer you to our team."
 - Format lists cleanly. Use bullet points for multiple items.
